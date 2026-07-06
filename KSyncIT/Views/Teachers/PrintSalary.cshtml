@@ -1,0 +1,79 @@
+﻿@model KSyncIT.Models.Teacher
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Выписка - @Model.FullName</title>
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            padding: 50px;
+            line-height: 1.6;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #000;
+            margin-bottom: 30px;
+        }
+
+        .stat-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+            .stat-table td {
+                padding: 10px;
+                border: 1px solid #ccc;
+            }
+
+        .total-box {
+            background: #f9f9f9;
+            border: 2px solid #000;
+            padding: 20px;
+            text-align: center;
+            font-size: 18pt;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+
+        @@media print {
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="text-align:right;">
+        <button onclick="window.print()" style="padding:10px 20px; background:#2dd4bf; color:white; border:none; cursor:pointer; font-weight:bold;">💾 СКАЧАТЬ ВЫПИСКУ (PDF)</button>
+    </div>
+
+    <div class="header">
+        <h1>ВЫПИСКА ПО ЗАРПЛАТЕ</h1>
+        <p>Образовательный центр "KSyncIT" | @DateTime.Now.ToString("MMMM yyyy")</p>
+    </div>
+
+    <p>Сотрудник: <b>@Model.FullName</b></p>
+    <p>Специализация: <b>@Model.Specialization</b></p>
+
+    <table class="stat-table">
+        <tr><td>Проведено групп (120 мин):</td><td><b>@ViewBag.GroupCount</b></td></tr>
+        <tr><td>Индивидуальные отработки (60 мин):</td><td><b>@ViewBag.MakeupCount</b></td></tr>
+        <tr><td>Пробные уроки (60 мин):</td><td><b>@ViewBag.TrialCount</b></td></tr>
+        <tr><td>Общая нагрузка в минутах:</td><td><b>@ViewBag.TotalMinutes мин.</b></td></tr>
+    </table>
+
+    <div class="total-box">
+        ИТОГО К ВЫПЛАТЕ: @ViewBag.TotalSalary.ToString("N2") ₽
+    </div>
+
+    <div style="margin-top: 50px; display: flex; justify-content: space-between;">
+        <span>Директор: ___________ /Мулярчик К.И./</span>
+        <span>Педагог: ___________ /@Model.FullName/</span>
+    </div>
+</body>
+</html>

@@ -1,0 +1,49 @@
+﻿@model KSyncIT.Models.Teacher
+
+<div class="container mt-4">
+    <div class="card shadow border-0 p-4" style="border-radius: 15px;">
+        <h2 class="fw-bold text-primary mb-4">Редактировать сотрудника</h2>
+        <hr />
+
+        <form asp-action="Edit" method="post">
+            <!-- СКРЫТОЕ ПОЛЕ ID - ОБЯЗАТЕЛЬНО -->
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="fw-bold small">ФИО Преподавателя</label>
+                    <input asp-for="FullName" class="form-control" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="fw-bold small">Дата рождения</label>
+                    <input asp-for="BirthDate" type="date" class="form-control" required />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="fw-bold small">Email (Логин)</label>
+                    <input asp-for="Email" class="form-control" readonly />
+                    <small class="text-muted">Email нельзя менять, он используется для входа</small>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="fw-bold small">Специализация</label>
+                    <input asp-for="Specialization" class="form-control" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="fw-bold small">Недельная нагрузка (часов)</label>
+                    <input asp-for="WeeklyLoad" type="number" class="form-control" />
+                </div>
+            </div>
+
+            <hr />
+            <div class="text-end">
+                <a asp-action="Index" class="btn btn-light px-4 me-2">Отмена</a>
+                <button type="submit" class="btn btn-primary px-5 shadow-sm" style="background-color: #0d9488; border:none;">Сохранить изменения</button>
+            </div>
+        </form>
+    </div>
+</div>

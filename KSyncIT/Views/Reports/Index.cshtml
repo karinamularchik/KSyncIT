@@ -1,0 +1,200 @@
+﻿@{
+    ViewData["Title"] = "Аналитика";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Аналитика и отчётность</h4>
+    <div class="d-flex gap-2">
+        <form asp-action="ExportDebtors" method="post">
+            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                <i class="fas fa-file-excel me-1"></i> Задолженности
+            </button>
+        </form>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+            <i class="fas fa-print me-1"></i> Печать
+        </button>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-2">
+        <div class="card border-0 shadow-sm rounded-3 p-3 text-center">
+            <div class="text-muted small">Учеников</div>
+            <div class="fs-4 fw-bold text-primary mb-0">@ViewBag.TotalStudents</div>
+            <div class="text-success small">@ViewBag.ActiveStudents активных</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card border-0 shadow-sm rounded-3 p-3 text-center">
+            <div class="text-muted small">Групп</div>
+            <div class="fs-4 fw-bold text-info mb-0">@ViewBag.TotalGroups</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card border-0 shadow-sm rounded-3 p-3 text-center">
+            <div class="text-muted small">Педагогов</div>
+            <div class="fs-4 fw-bold text-dark mb-0">@ViewBag.TotalTeachers</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card border-0 shadow-sm rounded-3 p-3 text-center">
+            <div class="text-muted small">Уроков</div>
+            <div class="fs-4 fw-bold text-warning mb-0">@ViewBag.TotalLessons</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card border-0 shadow-sm rounded-3 p-3 text-center">
+            <div class="text-muted small">Баланс</div>
+            <div class="fs-4 fw-bold @(ViewBag.TotalBalance >= 0 ? "text-success" : "text-danger") mb-0">@(((decimal)ViewBag.TotalBalance).ToString("N0")) ₽</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card border-0 shadow-sm rounded-3 p-3 text-center">
+            <div class="text-muted small">Ср. баланс</div>
+            <div class="fs-4 fw-bold mb-0">@(((decimal)ViewBag.AverageBalance).ToString("N0")) ₽</div>
+        </div>
+    </div>
+</div>
+
+<!-- Debtors + Low groups -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0"><i class="fas fa-exclamation-triangle me-2 text-danger"></i>Должники</h6>
+                    @if (((List<KSyncIT.Models.Resident>)ViewBag.Debtors).Any())
+                    {
+                        <span class="badge bg-danger rounded-pill">Итого: @(((decimal)ViewBag.DebtorsTotal).ToString("N0")) ₽</span>
+                    }
+                </div>
+                @if (((List<KSyncIT.Models.Resident>)ViewBag.Debtors).Any())
+                {
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="text-muted small">
+                            <tr><th>ФИО</th><th class="text-end">Долг</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in (List<KSyncIT.Models.Resident>)ViewBag.Debtors)
+                            {
+                                <tr>
+                                    <td class="small">@d.FullName</td>
+                                    <td class="text-end text-danger fw-bold small">@d.Balance.ToString("N2") ₽</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-check-circle fa-2x mb-2 d-block" style="color:#43e97b"></i>
+                        <small>Задолженностей нет</small>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="fas fa-users me-2 text-warning"></i>Мало наполненные группы</h6>
+                @if (((List<KSyncIT.Models.StudyGroup>)ViewBag.LowGroups).Any())
+                {
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="text-muted small">
+                            <tr><th>Группа</th><th>Курс</th><th class="text-center">Учеников</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var g in (List<KSyncIT.Models.StudyGroup>)ViewBag.LowGroups)
+                            {
+                                <tr>
+                                    <td class="small fw-bold">@g.Name</td>
+                                    <td class="small text-muted">@g.Course?.Title</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-danger rounded-pill">@g.Residents.Count / @g.MaxCapacity</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-check-circle fa-2x mb-2 d-block" style="color:#43e97b"></i>
+                        <small>Все группы укомплектованы</small>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Group capacity -->
+<div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body">
+        <h6 class="fw-bold mb-3"><i class="fas fa-chart-bar me-2 text-primary"></i>Наполняемость групп</h6>
+        @{
+            var groupStats = ViewBag.GroupStats as dynamic;
+        }
+        @if (groupStats != null)
+        {
+            <div class="row">
+                @foreach (var g in groupStats)
+                {
+                    var percent = g.MaxCapacity > 0 ? (int)((double)g.Count / g.MaxCapacity * 100) : 0;
+                    var barColor = percent >= 75 ? "bg-success" : (percent >= 50 ? "bg-warning" : "bg-danger");
+                    <div class="col-md-3 mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-semibold">@g.Name</span>
+                            <span class="text-muted">@percent%</span>
+                        </div>
+                        <div class="progress" style="height: 8px; border-radius: 4px;">
+                            <div class="progress-bar @barColor" style="width: @percent%; border-radius: 4px;"></div>
+                        </div>
+                        <div class="text-muted small mt-1">@g.Count / @g.MaxCapacity чел.</div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Graduates -->
+<div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body">
+        <h6 class="fw-bold mb-3"><i class="fas fa-graduation-cap me-2 text-success"></i>Выпускники</h6>
+        @{
+            var graduates = (List<KSyncIT.Models.Resident>)ViewBag.Graduates;
+        }
+        @if (graduates.Any())
+        {
+            <div class="row">
+                @foreach (var grad in graduates)
+                {
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <div class="d-flex align-items-center gap-2 p-2 rounded bg-light">
+                            <i class="fas fa-graduation-cap text-success small"></i>
+                            <span class="small fw-semibold">@grad.FullName</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-3 text-muted small">Выпускников пока нет</div>
+        }
+    </div>
+</div>
+
+<style>
+    @@media print {
+        .no-print { display: none !important; }
+        .card { border: 1px solid #ddd !important; box-shadow: none !important; }
+        .progress { border: 1px solid #ddd !important; }
+    }
+</style>

@@ -1,0 +1,15 @@
+﻿@{
+    Layout = null;
+}
+<div style="background:#6c757d; height:100vh; display:flex; align-items:center; justify-content:center; color:white; font-family: sans-serif;">
+    <div style="background:white; padding:40px; border-radius:15px; width:400px; text-align:center; color:#333; border-top: 5px solid #d4af37;">
+        <h2>K-SyncIT</h2>
+        <p>Мы отправили код на @ViewBag.Email</p>
+        <form asp-action="Verify" method="post">
+            <input type="hidden" name="email" value="@ViewBag.Email" />
+            <input type="text" name="code" class="form-control mb-3" placeholder="Код из 6 цифр" required />
+            <input type="password" name="password" class="form-control mb-3" placeholder="Ваш пароль" required />
+            <button type="submit" class="btn btn-primary w-100">ВОЙТИ</button>
+        </form>
+    </div>
+</div>

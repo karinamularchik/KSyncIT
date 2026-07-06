@@ -1,0 +1,247 @@
+﻿@model KSyncIT.Models.Resident
+@{
+    Layout = null;
+    var price = Model.StudyGroup?.Course?.Price ?? 206;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <style>
+        /* Настройки листа A4 */
+        @@page {
+            size: A4;
+            margin: 20mm 10mm 20mm 30mm; /* Отступ слева 30мм под подшивку */
+        }
+
+        body {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt; /* Стандарт для документов */
+            line-height: 1.2;
+            color: #000;
+            margin: 0;
+            background: #525659; /* Цвет фона как в PDF-вьювере */
+        }
+
+        /* Контейнер листа */
+        .sheet {
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm 15mm 20mm 25mm;
+            margin: 10mm auto;
+            box-sizing: border-box;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            page-break-after: always;
+            position: relative;
+        }
+
+        /* Красная строка */
+        p {
+            text-indent: 1.25cm;
+            text-align: justify;
+            margin: 0 0 5px 0;
+        }
+
+        /* Заголовки */
+        .h1 {
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .h2 {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .date-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            text-indent: 0;
+        }
+
+        .bold {
+            font-weight: bold;
+        }
+
+        .underline {
+            border-bottom: 1px solid #000;
+            display: inline-block;
+            padding: 0 5px;
+            text-indent: 0;
+        }
+
+        /* Списки */
+        .list-item {
+            padding-left: 1.25cm;
+            text-indent: 0;
+            margin-bottom: 5px;
+            text-align: justify;
+        }
+
+        .list-bullet {
+            display: inline-block;
+            width: 15px;
+        }
+
+        /* Подписи в 3 колонки */
+        .footer-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 30px;
+            font-size: 10pt;
+            text-indent: 0;
+        }
+
+            .footer-cols div {
+                text-align: left;
+            }
+
+        .sig-line {
+            border-bottom: 1px solid #000;
+            margin-top: 15px;
+            height: 20px;
+        }
+
+        .no-print {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 100;
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #000;
+        }
+
+        @@media print {
+            body {
+                background: none;
+            }
+
+            .sheet {
+                margin: 0;
+                box-shadow: none;
+                width: auto;
+                min-height: auto;
+            }
+
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <button onclick="window.print()">ПЕЧАТЬ (CTRL+P)</button>
+    </div>
+
+    <!-- СТРАНИЦА 1 -->
+    <div class="sheet">
+        <div class="h1">ДОГОВОР № <span class="underline" style="min-width: 80px;">@Model.ContractNumber</span></div>
+        <div class="h2">на оказание платных услуг в сфере образования</div>
+
+        <div class="date-line">
+            <span>г. Минск</span>
+            <span>«___» ____________ 202_ г.</span>
+        </div>
+
+        <p>Общество с ограниченной ответственностью <b>"KSyncIT"</b>, в лице директора Мулярчик Карины Ивановны, действующего на основании Устава, именуемое в дальнейшем <b>Исполнитель</b>, с одной стороны,</p>
+
+        <p>и гражданин(ка) <span class="underline">@Model.ParentName</span> (ФИО родителя / законного представителя), действующий(ая) в интересах <span class="underline">@Model.FullName</span> (ФИО ребенка), именуемый(ая) в дальнейшем <b>Заказчик</b>, с другой стороны,</p>
+
+        <p>и гражданин(ка) <span class="underline">@Model.ParentName</span> (ФИО плательщика), именуемый(ая) в дальнейшем <b>Плательщик</b>, с третьей стороны, заключили настоящий договор о нижеследующем:</p>
+
+        <p>1. Предметом договора является оказание платных услуг в сфере образования в соответствии с программой кружка <b>"@Model.StudyGroup?.Course?.Title"</b>.</p>
+        <p>2. Форма получения образования: очная.</p>
+        <p>3. Срок обучения составляет: один (1) месяц.</p>
+        <p>4. Дата начала образовательного процесса определяется сроками комплектования группы, но не позднее «___» ____________ 202_ года.</p>
+        <p>5. Стоимость обучения на момент заключения договора составляет <b>@price рублей 00 копеек</b>. Источник финансирования: собственные средства.</p>
+        <p>6. <b>Порядок изменения стоимости обучения:</b> Стоимость обучения может изменяться в связи с изменением ценообразующих факторов. Изменение стоимости утверждается приказом руководителя Исполнителя.</p>
+        <p>7. <b>Порядок расчетов за обучение:</b> Оплата осуществляется Плательщиком в срок не позднее 5 рабочих дней с момента заключения настоящего договора.</p>
+
+        <p>Компенсация пропущенных Заказчиком занятий производится исключительно при наличии уважительной причины и предоставлении подтверждающих документов:</p>
+        <div class="list-item"><span class="list-bullet">•</span> оригинал справки из медицинского учреждения;</div>
+        <div class="list-item"><span class="list-bullet">•</span> копия путевки (с указанием дат);</div>
+        <div class="list-item"><span class="list-bullet">•</span> копия проездных билетов (с указанием дат).</div>
+    </div>
+
+    <!-- СТРАНИЦА 2 -->
+    <div class="sheet">
+        <p><b>7.1. Пропуск трех и более занятий подряд в месяце:</b> При пропуске трех (3-х) и более занятий по уважительной причине оплата переносится в счет следующего месяца.</p>
+        <p><b>7.2. Пропуск одного или двух занятий в месяце:</b> Заказчик вправе подать Исполнителю письменный запрос на отработку пропущенного занятия.</p>
+        <p>Исполнитель предлагает Заказчику один из следующих способов отработки:</p>
+        <p>а) <b>В составе другой учебной группы:</b> Посещение занятия по идентичной теме. Продолжительность — 120 минут.</p>
+        <p>б) <b>Индивидуально с педагогом:</b> Индивидуальное занятие. Продолжительность — 60 минут.</p>
+
+        <p><b>Последствия неявки на отработку:</b> В случае неявки Заказчика на назначенную отработку без уведомления не менее чем за 24 часа, стоимость занятия не возвращается.</p>
+
+        <p><b>8. Права и обязанности сторон:</b></p>
+        <p>8.1. Исполнитель имеет право определять самостоятельно формы, методы и способы осуществления образовательного процесса;</p>
+        <p>8.2. Исполнитель обязуется организовать материально-техническое обеспечение;</p>
+        <p>8.4. Заказчик обязуется добросовестно относиться к освоению программы, бережно относиться к имуществу Исполнителя;</p>
+        <p>8.6. Плательщик обязуется осуществлять оплату за обучение в установленные сроки.</p>
+    </div>
+
+    <!-- СТРАНИЦА 3 -->
+    <div class="sheet">
+        <p><b>9. Ответственность сторон:</b></p>
+        <p>9.1. За неисполнение обязательств стороны несут ответственность в соответствии с законодательством;</p>
+        <p>9.2. При нарушении сроков оплаты Плательщик выплачивает пеню в размере 0,1 % от суммы за каждый день просрочки.</p>
+
+        <p><b>10. Дополнительные условия договора:</b></p>
+        <p>10.1. Стороны обмениваются информацией в электронном виде посредством мессенджеров.</p>
+        <p>10.2. Электронный обмен осуществляется по следующим номерам:</p>
+        <p>— Исполнителя: +375 29 2332779, +375 29 3332779.</p>
+        <p>— Заказчика: <span class="underline" style="min-width:150px;">@Model.Phone</span></p>
+        <p>Стороны признают, что отметка о прочтении (две галочки) является подтверждением получения сообщения.</p>
+        <p>10.4. Стороны обязаны соблюдать требования к содержанию сообщений.</p>
+    </div>
+
+    <!-- СТРАНИЦА 4 -->
+    <div class="sheet">
+        <p><b>11. Заключительные положения:</b></p>
+        <p>11.1. Настоящий договор составлен в трех экземплярах, имеющих одинаковую юридическую силу.</p>
+        <p>11.2. Договор вступает в силу с момента его подписания.</p>
+
+        <div class="footer-cols">
+            <div>
+                <b>ИСПОЛНИТЕЛЬ</b><br>
+                ООО "KSyncIT"<br>
+                УНП: 193635544<br>
+                г. Минск, пр-т Дзержинского<br>
+                Тел: +375 29 2332779<br><br>
+                Директор<br>
+                <div class="sig-line"></div>
+                К.И. Мулярчик
+            </div>
+            <div>
+                <b>ЗАКАЗЧИК</b><br>
+                ФИО: <span class="underline">@Model.ParentName</span><br>
+                Паспорт: <span class="underline">@Model.PassportSeries</span><br>
+                Выдан: <span class="underline">@Model.PassportIssuedBy</span><br>
+                Адрес: <span class="underline">@Model.RegistrationAddress</span><br><br>
+                Подпись<br>
+                <div class="sig-line"></div>
+            </div>
+            <div>
+                <b>ПЛАТЕЛЬЩИК</b><br>
+                ФИО: <span class="underline">@Model.ParentName</span><br>
+                Паспорт: <span class="underline">@Model.PassportSeries</span><br>
+                Выдан: <span class="underline">@Model.PassportIssuedBy</span><br>
+                Адрес: <span class="underline">@Model.RegistrationAddress</span><br><br>
+                Подпись<br>
+                <div class="sig-line"></div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

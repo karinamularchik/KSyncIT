@@ -1,0 +1,79 @@
+﻿@{
+    Layout = null; // Отключаем боковое меню для экрана входа
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <title>Вход в K-SyncIT</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            background-color: #0a1128; /* Темно-синий фон как на фото */
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .auth-card {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 15px;
+            width: 450px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .brand-name {
+            color: #0d9488; /* Тот самый бирюзовый цвет */
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+        .sub-text {
+            color: #6c757d;
+            font-size: 14px;
+            margin-bottom: 40px;
+        }
+        .btn-choice {
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: 0.3s;
+            display: block;
+            width: 100%;
+            text-decoration: none;
+        }
+        .btn-admin {
+            background-color: #0d9488;
+            color: white;
+            border: none;
+        }
+        .btn-admin:hover { background-color: #0a7a6e; color: white; }
+
+        .btn-outline {
+            background-color: transparent;
+            color: #212529;
+            border: 1px solid #dee2e6;
+        }
+        .btn-outline:hover { background-color: #f8f9fa; color: #212529; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <div class="brand-name">K-SyncIT</div>
+        <div class="sub-text">Информационная система школы</div>
+
+        <!-- Кнопки ведут на страницу ввода логина/пароля -->
+        <a href="/Account/Login?role=Manager" class="btn-choice btn-admin">Войти как Администратор</a>
+
+        <a href="/Account/Login?role=Teacher" class="btn-choice btn-outline">Войти как Педагог</a>
+
+        <a href="/Account/Login?role=Parent" class="btn-choice btn-outline">Личный кабинет родителя</a>
+    </div>
+
+</body>
+</html>

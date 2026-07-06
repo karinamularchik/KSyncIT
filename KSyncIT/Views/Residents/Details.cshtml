@@ -1,0 +1,410 @@
+﻿@model KSyncIT.Models.Resident
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .crm-header {
+        background: #fff;
+        padding: 10px 20px;
+        border-bottom: 1px solid #e0e0e0;
+        margin-bottom: 20px;
+    }
+
+    .btn-crm {
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 5px 15px;
+    }
+
+    .badge-client {
+        background: #f0f0f0;
+        color: #888;
+        font-size: 11px;
+        text-transform: uppercase;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    .attendance-box {
+        width: 65px;
+        text-align: center;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        border-radius: 4px;
+        padding: 5px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .attendance-label {
+        font-size: 10px;
+        color: #333;
+        font-weight: bold;
+        line-height: 1.2;
+    }
+
+    .right-panel {
+        background: #fff;
+        border-left: 1px solid #e0e0e0;
+        min-height: 100vh;
+        padding: 25px;
+    }
+
+    .info-label {
+        color: #888;
+        font-size: 13px;
+        width: 110px;
+        display: inline-block;
+    }
+
+    .info-value {
+        color: #333;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .balance-red {
+        color: #e11d48;
+        font-weight: bold;
+        font-size: 20px;
+    }
+
+    .account-card {
+        border-left: 4px solid #0ea5e9;
+        background: #f8fafc;
+        padding: 12px;
+        margin-top: 15px;
+        border-radius: 4px;
+    }
+</style>
+
+<div class="container-fluid p-0">
+    @if (Model.Status == "Архив")
+    {
+        <div class="alert alert-dark border-0 rounded-0 mb-0 py-2 text-center fw-bold" style="background-color: #333; color: #fff;">
+            <i class="fas fa-archive me-2"></i> ДАННЫЙ КЛИЕНТ НАХОДИТСЯ В АРХИВЕ
+        </div>
+    }
+
+    <!-- КНОПКИ УПРАВЛЕНИЯ -->
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ КНОПОК -->
+    <div class="crm-header d-flex gap-2">
+        <a asp-action="Index" class="btn btn-light border btn-crm text-muted">← Вернуться</a>
+
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-crm">
+            <i class="fas fa-pencil-alt"></i> Править
+        </a>
+
+        <!-- ВОТ ЭТА КНОПКА (ВСТАВЬ ЕЁ СЮДА) -->
+        <a asp-action="PrintContract" asp-route-id="@Model.Id" target="_blank" class="btn btn-light border btn-crm shadow-sm">
+            <i class="fas fa-print text-primary"></i> Печать договора
+        </a>
+        @if (Model.Status == "Активен")
+        {
+            <!-- КНОПКА ЗАВЕРШИТЬ ОБУЧЕНИЕ (ВЫПУСКНИК) -->
+            <form asp-action="Graduate" asp-route-id="@Model.Id" method="post" style="display:inline;" onsubmit="return confirm('Вы уверены, что хотите перевести ученика в статус Выпускника? Он будет удален из текущей группы.');">
+                <button type="submit" class="btn btn-outline-success btn-crm">
+                    <i class="fas fa-graduation-cap"></i> Завершить обучение
+                </button>
+            </form>
+        }
+
+        @if (Model.Status == "Архив")
+        {
+            <form asp-action="Restore" asp-route-id="@Model.Id" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-success btn-crm"><i class="fas fa-undo"></i> Восстановить</button>
+            </form>
+        }
+        else
+        {
+            <form asp-action="Archive" asp-route-id="@Model.Id" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-crm" style="background-color:#f43f5e; border:none;">🗑 В архив</button>
+            </form>
+        }
+
+    </div>
+
+    <div class="row g-0">
+        <!-- ЛЕВАЯ КОЛОНКА (8 из 12) -->
+        <div class="col-md-8 px-4">
+            <!-- Шапка профиля -->
+            <div class="d-flex align-items-center mb-4">
+                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center border" style="width: 70px; height: 70px;">
+                    <i class="fas fa-user text-muted fa-2x"></i>
+                </div>
+                <div class="ms-3">
+                    <h2 class="fw-bold mb-1">@Model.FullName</h2>
+                    <div class="d-flex gap-2 align-items-center">
+                        <span class="badge-client">@Model.Status</span>
+                        <span class="text-muted small">| @Model.Age лет (@Model.Gender)</span>
+                        <span class="text-muted small">Договор: @Model.ContractNumber</span>
+                    </div>
+                </div>
+            </div>
+            <!-- ПОРТФОЛИО ПРОЕКТОВ -->
+<div class="mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <h6 class="fw-bold mb-0 text-uppercase small"><i class="fas fa-folder-open me-2 text-warning"></i>Проекты и работы</h6>
+        
+        @if (Context.Session.GetString("UserRole") != "Parent")
+        {
+            <!-- Кнопка загрузки для препода/админа -->
+            <button class="btn btn-sm btn-outline-teal" onclick="document.getElementById('fileInput').click()">
+                <i class="fas fa-upload"></i> Загрузить работу
+            </button>
+            
+            <form asp-action="UploadProject" method="post" enctype="multipart/form-data" id="uploadForm" class="d-none">
+                <input type="hidden" name="residentId" value="@Model.Id" />
+                <input type="file" name="projectFile" id="fileInput" onchange="document.getElementById('uploadForm').submit()" />
+            </form>
+        }
+    </div>
+
+    <div class="row g-2">
+        @if (Model.ProjectFiles != null && Model.ProjectFiles.Any())
+        {
+            @foreach (var file in Model.ProjectFiles.OrderByDescending(f => f.UploadDate))
+            {
+                <div class="col-md-6">
+                    <div class="p-2 border rounded d-flex align-items-center bg-white shadow-sm">
+                        <div class="me-3 text-primary">
+                            @if (file.FileType.Contains("png") || file.FileType.Contains("jpg")) { <i class="fas fa-file-image fa-2x"></i> }
+                            else if (file.FileType.Contains("zip") || file.FileType.Contains("rar")) { <i class="fas fa-file-archive fa-2x text-warning"></i> }
+                            else { <i class="fas fa-file-code fa-2x text-info"></i> }
+                        </div>
+                        <div class="overflow-hidden">
+                            <div class="small fw-bold text-truncate" title="@file.FileName">@file.FileName</div>
+                            <div class="text-muted" style="font-size: 10px;">@file.UploadDate.ToString("dd.MM.yyyy")</div>
+                            <a href="@file.FilePath" download="@file.FileName" class="small text-teal text-decoration-none">Скачать</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center p-4 border border-dashed rounded text-muted small">
+                Работ пока нет. Преподаватель может загрузить сюда первые проекты.
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .btn-outline-teal { color: #0d9488; border-color: #0d9488; }
+    .btn-outline-teal:hover { background: #0d9488; color: white; }
+    .border-dashed { border-style: dashed !important; }
+</style>
+
+            <!-- ВИДЖЕТ ПОСЕЩЕНИЙ -->
+            <div class="mb-5">
+                <h6 class="fw-bold small mb-3 text-uppercase text-muted" style="font-size: 10px; letter-spacing: 1px;">Актуальные занятия</h6>
+                <div class="d-flex gap-2 flex-wrap">
+                    @foreach (var lesson in (List<KSyncIT.Models.Lesson>)ViewBag.ActualLessons)
+                    {
+                        var attendance = Model.Attendances.FirstOrDefault(a => a.LessonId == lesson.Id);
+                        <div class="attendance-box">
+                            <div class="attendance-label">@lesson.StartTime.ToString("dd.MM")<br />@lesson.StartTime.ToString("ddd")</div>
+                            <div class="mt-1">
+                                @if (attendance != null)
+                                {
+                                    <i class="fas @(attendance.IsPresent ? "fa-check-circle text-success" : "fa-times-circle text-danger")"></i>
+                                }
+                                else if (lesson.StartTime > DateTime.Now)
+                                {
+                                    <i class="fas fa-clock text-primary"></i>
+                                }
+                                else
+                                {
+                                    <i class="fas fa-question-circle text-warning"></i>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- КОММУНИКАЦИИ -->
+            <div class="mt-4">
+                <h6 class="fw-bold mb-3 border-bottom pb-2 text-uppercase text-muted" style="font-size: 11px;">История коммуникаций (@Model.ResidentComments.Count)</h6>
+                <div class="bg-white p-3 rounded shadow-sm border mb-4">
+                    <form asp-action="AddComment" method="post">
+                        <input type="hidden" name="residentId" value="@Model.Id" />
+                        <textarea name="text" class="form-control border-0 bg-light mb-2" rows="2" placeholder="Напишите примечание..." required></textarea>
+                        <button type="submit" class="btn btn-sm btn-primary float-end px-4">Отправить</button>
+                    </form>
+                    <div class="clearfix"></div>
+                </div>
+
+                <div class="comment-list" style="max-height: 300px; overflow-y: auto;">
+                    @foreach (var c in Model.ResidentComments.OrderByDescending(x => x.Date))
+                    {
+                        <div class="d-flex mb-3 p-2 border-bottom">
+                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 35px; height: 35px; flex-shrink: 0;">
+                                <i class="fas fa-comment text-muted" style="font-size: 12px;"></i>
+                            </div>
+                            <div>
+                                <div class="small fw-bold">@c.Author <span class="text-muted fw-normal ms-2" style="font-size: 10px;">@c.Date.ToString("g")</span></div>
+                                <div class="small text-dark mt-1">@c.Text</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА (4 из 12) -->
+        <div class="col-md-4 right-panel shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <span class="info-value text-muted">Общий остаток</span>
+                <span class="balance-red @(Model.Balance < 0 ? "text-danger" : "text-success")">@Model.Balance.ToString("N2") ₽</span>
+            </div>
+
+            <div class="mb-2 d-flex justify-content-between border-bottom pb-1">
+                <span class="info-label">Платежи</span>
+                <span class="info-value">
+                    <a href="#" class="text-primary fw-bold" data-bs-toggle="modal" data-bs-target="#historyModal">@Model.Transactions.Count(t => t.Type == "Income") шт</a>
+                    <button class="btn btn-link p-0 ms-2 text-muted small" data-bs-toggle="modal" data-bs-target="#incomeModal">добавить</button>
+                </span>
+            </div>
+
+            <div class="mb-4 d-flex justify-content-between border-bottom pb-1">
+                <span class="info-label">Заказчик</span>
+                <span class="info-value text-end">@Model.ParentName</span>
+            </div>
+
+            <div class="mb-4 d-flex justify-content-between align-items-center border-bottom pb-1">
+                <span class="info-label">Мобильный</span>
+                <div class="text-end">
+                    <span class="info-value text-primary">@Model.Phone</span>
+                    <div class="mt-1 small">
+                        <i class="fab fa-whatsapp text-success me-2"></i> <i class="fas fa-envelope text-info"></i>
+                    </div>
+                </div>
+            </div>
+
+            <h6 class="fw-bold small text-uppercase text-muted mt-4 mb-3" style="font-size: 10px;">Подробная информация</h6>
+            <div class="mb-2 d-flex justify-content-between small">
+                <span class="text-muted">Локация:</span> <span class="fw-bold">@Model.Location</span>
+            </div>
+            <div class="mb-2 d-flex justify-content-between small">
+                <span class="text-muted">Адрес:</span> <span class="text-end">@Model.Address</span>
+            </div>
+            <div class="mb-2 d-flex justify-content-between small">
+                <span class="text-muted">Тип лица:</span> <span>Физ. лицо</span>
+            </div>
+
+            <div class="account-card">
+                <div class="fw-bold small text-primary"><i class="fas fa-wallet me-1"></i> Базовый счет</div>
+                <div class="small mt-1 text-muted">Счет по умолчанию</div>
+                <div class="fw-bold small mt-1">Остаток: @Model.Balance.ToString("N2") ₽</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ОКНО: ДОБАВИТЬ ПЛАТЕЖ -->
+<div class="modal fade" id="incomeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-0 bg-light">
+                <h5 class="fw-bold mb-0">Добавить платеж</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="AddIncome" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="residentId" value="@Model.Id" />
+                    <div class="row mb-3">
+                        <div class="col-6"><label class="small fw-bold">Способ</label><select name="method" class="form-select form-select-sm"><option>Карта</option><option>Наличные</option><option>ЕРИП</option></select></div>
+                        <div class="col-6"><label class="small fw-bold">Дата</label><input type="date" name="date" class="form-control form-control-sm" value="@DateTime.Now.ToString("yyyy-MM-dd")" required /></div>
+                    </div>
+                    <div class="mb-3"><label class="small fw-bold">Сумма (₽)</label><input type="text" name="amount" class="form-control" placeholder="0.00" required /></div>
+                    <div class="mb-3"><label class="small fw-bold">Комментарий</label><input type="text" name="comment" class="form-control form-control-sm" /></div>
+                    <input type="hidden" name="location" value="@Model.Location" />
+                    <input type="hidden" name="payer" value="@Model.ParentName" />
+                </div>
+                <div class="modal-footer border-0"><button type="submit" class="btn btn-primary w-100">Зачислить средства</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ОКНО: ИСТОРИЯ ТРАНЗАКЦИЙ -->
+<div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-light border-0"><h5 class="fw-bold mb-0">История транзакций</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body p-0">
+                <table class="table table-hover mb-0 small">
+                    <thead class="table-light"><tr><th class="ps-3">Дата</th><th>Тип</th><th>Сумма</th><th>Метод</th><th>Инфо</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var t in Model.Transactions.OrderByDescending(x => x.Date))
+                        {
+                            <tr>
+                                <td class="ps-3">@t.Date.ToString("dd.MM.yyyy")</td>
+                                <td><span class="badge @(t.Type == "Income" ? "bg-success text-success" : "bg-danger text-danger") bg-opacity-10">@t.Type</span></td>
+                                <td class="fw-bold">@t.Amount.ToString("N2")</td>
+                                <td>@t.PaymentMethod</td>
+                                <td>@t.Description</td>
+                                <td>
+                                    @if (t.Type == "Income")
+                                    {
+                                        <button class="btn btn-sm text-primary p-0 me-1" onclick="openEditIncomeModal('@t.Id', '@t.Amount', '@t.Date.ToString("yyyy-MM-dd")', '@t.PaymentMethod', '@t.Description')"><i class="fas fa-edit"></i></button>
+                                        <form asp-action="DeleteIncome" asp-route-transactionId="@t.Id" method="post" class="d-inline" onclick="return confirm('Удалить платёж? Баланс будет пересчитан.')">
+                                            <button type="submit" class="btn btn-sm text-danger p-0"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ОКНО: ПРАВКА ПЛАТЕЖА -->
+<div class="modal fade" id="editIncomeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-warning bg-opacity-10"><h6 class="fw-bold mb-0">Править платеж</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form asp-action="EditIncome" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="transactionId" id="edit_tId" />
+                    <label class="small fw-bold">Сумма</label><input type="text" name="newAmount" id="edit_amount" class="form-control form-control-sm mb-2" />
+                    <label class="small fw-bold">Дата</label><input type="date" name="date" id="edit_date" class="form-control form-control-sm mb-2" />
+                    <label class="small fw-bold">Метод</label><select name="method" id="edit_method" class="form-select form-select-sm mb-2"><option>Карта</option><option>Наличные</option><option>ЕРИП</option></select>
+                    <label class="small fw-bold">Комментарий</label><input type="text" name="comment" id="edit_comment" class="form-control form-control-sm" />
+                </div>
+                <div class="modal-footer border-0"><button type="submit" class="btn btn-warning btn-sm w-100">Сохранить</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function openEditIncomeModal(id, amount, date, method, comment) {
+            var hModal = bootstrap.Modal.getInstance(document.getElementById('historyModal'));
+            if(hModal) hModal.hide();
+
+            document.getElementById('edit_tId').value = id;
+            document.getElementById('edit_amount').value = amount.replace(',', '.');
+            document.getElementById('edit_date').value = date;
+            document.getElementById('edit_method').value = method;
+            document.getElementById('edit_comment').value = comment;
+
+            new bootstrap.Modal(document.getElementById('editIncomeModal')).show();
+        }
+    </script>
+}

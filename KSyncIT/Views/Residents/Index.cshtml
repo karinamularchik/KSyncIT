@@ -1,0 +1,58 @@
+﻿@model IEnumerable<KSyncIT.Models.Resident>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">База резидентов</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Регистрация</a>
+</div>
+
+<!-- ФОРМА ПОИСКА И ФИЛЬТРОВ -->
+<form method="get" class="row g-2 mb-4 bg-white p-3 rounded shadow-sm border">
+    <div class="col-md-4">
+        <input type="text" name="search" class="form-control" placeholder="ФИО или № договора..." value="@Context.Request.Query["search"]">
+    </div>
+    <div class="col-md-3">
+        <select name="status" class="form-select">
+            <option value="">Все статусы</option>
+            <option value="Активен" selected="@(Context.Request.Query["status"] == "Активен")">Только активные</option>
+            <option value="debtors" selected="@(Context.Request.Query["status"] == "debtors")">Должники (баланс < 0)</option>
+            <option value="Выпускник" selected="@(Context.Request.Query["status"] == "Выпускник")">Выпускники</option>
+            <option value="Архив" selected="@(Context.Request.Query["status"] == "Архив")">Архив</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-dark px-4">Найти</button>
+        <a asp-action="Index" class="btn btn-light">Сброс</a>
+    </div>
+</form>
+
+<table class="table table-hover bg-white shadow-sm rounded">
+    <thead class="table-light">
+        <tr>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewBag.NameSort" asp-route-search="@Context.Request.Query["search"]" asp-route-status="@Context.Request.Query["status"]" class="text-decoration-none text-dark">ФИО Студента ⇅</a></th>
+            <th>Группа</th>
+            <th>Договор</th>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewBag.BalanceSort" asp-route-search="@Context.Request.Query["search"]" asp-route-status="@Context.Request.Query["status"]" class="text-decoration-none text-dark">Баланс ⇅</a></th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr class="@(item.Status == "Архив" ? "opacity-50" : "")">
+                <td class="fw-bold">@item.FullName</td>
+                <td><span class="badge bg-info bg-opacity-10 text-info">@item.StudyGroup?.Name</span></td>
+                <td class="small">@item.ContractNumber</td>
+                <td class="fw-bold @(item.Balance < 0 ? "text-danger" : "text-success")">@item.Balance.ToString("N2") ₽</td>
+                <td>
+                    <span class="badge @(item.Status == "Активен" ? "bg-success" : item.Status == "Выпускник" ? "bg-primary" : "bg-secondary")">
+                        @item.Status
+                    </span>
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Профиль</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
